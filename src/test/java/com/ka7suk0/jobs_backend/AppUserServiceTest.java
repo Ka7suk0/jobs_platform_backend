@@ -37,28 +37,26 @@ class AppUserServiceTest {
     private AppUserService appUserService;
 
     // ~~~~~ Test data ~~~~~
-    private AppUserDTO expectedUser;
-    private CreateAppUserDTO userToCreate;
+    private AppUserResponse expectedUser;
+    private AppUserCreateRequest userToCreate;
     private AppUser savedUser;
 
     @BeforeEach
     void setUp() {
-        expectedUser = AppUserDTO.builder()
-                .id(3L)
-                .username("newuser")
-                .role("USER")
-                .build();
+        expectedUser = new AppUserResponse(
+                3L,
+                "newuser",
+                AppUserRole.USER);
 
-        userToCreate = CreateAppUserDTO.builder()
-                .username("newuser")
-                .password("plainPassword123")
-                .build();
+        userToCreate = new AppUserCreateRequest(
+                "newuser",
+                "plainPassword123");
 
         savedUser = AppUser.builder()
                 .id(3L)
                 .username("newuser")
                 .passwordHash("encodedPassword")
-                .role("USER")
+                .role(AppUserRole.USER)
                 .build();
     }
 
@@ -79,7 +77,7 @@ class AppUserServiceTest {
                     .thenReturn(savedUser);
 
             // ~~~~~ Action to test ~~~~~
-            AppUserDTO result = appUserService.createUser(userToCreate);
+            AppUserResponse result = appUserService.createUser(userToCreate);
 
             // ~~~~~ Verifying results ~~~~~
             assertNotNull(result);
@@ -95,7 +93,7 @@ class AppUserServiceTest {
             AppUser entityToSave = userCaptor.getValue();
             assertEquals("newuser", entityToSave.getUsername());
             assertEquals("encodedPassword", entityToSave.getPasswordHash());
-            assertEquals("USER", entityToSave.getRole());
+            assertEquals(AppUserRole.USER, entityToSave.getRole());
         }
     }
 }
