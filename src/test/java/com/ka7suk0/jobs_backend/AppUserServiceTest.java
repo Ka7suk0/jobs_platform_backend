@@ -77,11 +77,11 @@ class AppUserServiceTest {
                     .thenReturn(savedUser);
 
             // ~~~~~ Action to test ~~~~~
-            AppUserResponse result = appUserService.createUser(userToCreate);
+            AppUser result = appUserService.createUser(userToCreate);
 
             // ~~~~~ Verifying results ~~~~~
             assertNotNull(result);
-            assertEquals(expectedUser, result);
+            assertEquals(savedUser, result);
             verify(appUserRepository, times(1))
                     .findByUsername("newuser");
             verify(passwordEncoder, times(1))

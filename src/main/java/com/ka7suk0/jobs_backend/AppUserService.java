@@ -1,0 +1,28 @@
+package com.ka7suk0.jobs_backend;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AppUserService {
+    private final AppUserRepository appUserRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public AppUserService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder) {
+        this.appUserRepository = appUserRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public AppUser createUser(AppUserCreateRequest userCreateRequest) {
+        if (appUserRepository.findByUsername(userCreateRequest.username()).isPresent()) {
+            throw new IllegalArgumentException("Username already exists");
+        }
+        AppUser userToCreate = new AppUser(
+                null,
+                userCreateRequest.username(),
+                passwordEncoder.encode(userCreateRequest.password()),
+                AppUserRole.USER
+        );
+        return appUserRepository.save(userToCreate);
+    }
+}
