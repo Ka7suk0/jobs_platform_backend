@@ -13,7 +13,7 @@ public class AppUserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public AppUser createUser(AppUserCreateRequest userCreateRequest) {
+    public AppUserResponse createUser(AppUserCreateRequest userCreateRequest) {
         if (appUserRepository.findByUsername(userCreateRequest.username()).isPresent()) {
             throw new IllegalArgumentException("Username already exists");
         }
@@ -23,6 +23,12 @@ public class AppUserService {
                 passwordEncoder.encode(userCreateRequest.password()),
                 AppUserRole.USER
         );
-        return appUserRepository.save(userToCreate);
+        AppUser savedUser = appUserRepository.save(userToCreate);
+
+        return new AppUserResponse(
+                savedUser.getId(),
+                savedUser.getUsername(),
+                savedUser.getRole()
+        );
     }
 }
