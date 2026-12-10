@@ -15,7 +15,7 @@ public class AppUserService {
 
     public AppUserResponse createUser(AppUserCreateRequest userCreateRequest) {
         if (appUserRepository.findByUsername(userCreateRequest.username()).isPresent()) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new AppUserAlreadyExistsException("Username already exists");
         }
         AppUser userToCreate = new AppUser(
                 null,

@@ -15,13 +15,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Authentication Unit Tests")
@@ -94,6 +90,33 @@ class AppUserServiceTest {
             assertEquals("newuser", entityToSave.getUsername());
             assertEquals("encodedPassword", entityToSave.getPasswordHash());
             assertEquals(AppUserRole.USER, entityToSave.getRole());
+        }
+
+        @Test
+        @DisplayName("Should not create appUser with same username")
+        void shouldNotCreateUserWithSameUsername() {
+            // ~~~~~ Simulation ~~~~~
+            when(appUserRepository.findByUsername("newuser"))
+                    .thenReturn(Optional.of(savedUser));
+
+            // ~~~~~ Action to test ~~~~~
+            AppUserAlreadyExistsException exception =
+                    assertThrows(
+                            AppUserAlreadyExistsException.class,
+                            () -> appUserService.createUser(userToCreate)
+                    );
+
+            // ~~~~~ Verifying results ~~~~~
+            assertEquals("Username already exists", exception.getMessage());
+
+            verify(appUserRepository, times(1))
+                    .findByUsername("newuser");
+
+            verify(passwordEncoder, never())
+                    .encode(anyString());
+
+            verify(appUserRepository, never())
+                    .save(any(AppUser.class));
         }
     }
 }
