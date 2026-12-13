@@ -105,8 +105,6 @@ class AppUserControllerTest {
         @Test
         @DisplayName("Login with invalid credentials should return 401")
         void login_WithInvalidCredentials_ReturnsUnauthorized() throws Exception {
-
-            // Arrange
             AppUserLoginRequest request =
                     new AppUserLoginRequest("testuser", "wrongPassword");
 
@@ -140,6 +138,20 @@ class AppUserControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(appUserService);
+        }
+        @Test
+        @DisplayName("Login with invalid user (too short) should return 400")
+        void login_WithInvalidUser_ReturnsBadRequest() throws Exception {
+            AppUserCreateRequest request = new AppUserCreateRequest(
+                    "a",
+                    "password123"
+            );
+
+            mockMvc.perform(post("/api/auth/signup")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(jsonMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400));
         }
     }
 }
