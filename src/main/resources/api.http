@@ -1,5 +1,67 @@
-### POST new user
+### POST Signup - Successfull - HTTP 201
 POST http://localhost:8080/api/auth/signup
 Content-Type: application/json
 
 { "username": "user", "password": "password123" }
+
+### POST Signup - Invalid User - HTTP 400
+POST http://localhost:8080/api/auth/signup
+Content-Type: application/json
+
+{ "username": "u", "password": "password123" }
+
+### POST Signup - Invalid Password - HTTP 400
+POST http://localhost:8080/api/auth/signup
+Content-Type: application/json
+
+{ "username": "user", "password": "p" }
+
+### POST Signup - Blank Fields - HTTP 400
+POST http://localhost:8080/api/auth/signup
+Content-Type: application/json
+
+{ "username": "", "password": "" }
+
+### POST Signup - Duplicated User - HTTP 409
+POST http://localhost:8080/api/auth/signup
+Content-Type: application/json
+
+{ "username": "user", "password": "password123" }
+
+
+
+### POST Login - Successfull - HTTP 200 + token
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "user", "password": "password123" }
+
+### POST Login - Invalid User - HTTP 400
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "u", "password": "password123" }
+
+### POST Login - Invalid Password - HTTP 400
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "user", "password": "p" }
+
+### POST Login - Blank Fields - HTTP 400
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "", "password": "" }
+
+### POST Login - Nonexisting User - HTTP 401
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "nonuser", "password": "password123" }
+
+### POST Login - Wrong Password - HTTP 401
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "user", "password": "password" }
