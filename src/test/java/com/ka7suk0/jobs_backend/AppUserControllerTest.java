@@ -6,6 +6,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Nested;
 import org.springframework.context.annotation.Import;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -39,36 +41,64 @@ class AppUserControllerTest {
     private final AppUserResponse expectedResponse =
             new AppUserResponse(1L, "testuser", AppUserRole.USER);
 
-    @Test
-    @DisplayName("Should register a user and return HTTP 201")
-    void createUser_ReturnsCreated() throws Exception {
+    @Nested
+    @DisplayName("Create AppUser - Controller layer")
+    class CreateUserTestsControllerLayer {
+        @Test
+        @DisplayName("Should register a user and return HTTP 201")
+        void createUser_ReturnsCreated() throws Exception {
 
-        when(appUserService.createUser(any(AppUserCreateRequest.class)))
-                .thenReturn(expectedResponse);
+            when(appUserService.createUser(any(AppUserCreateRequest.class)))
+                    .thenReturn(expectedResponse);
 
-        mockMvc.perform(post("/api/auth/signup")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonMapper.writeValueAsString(validRequest)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1L))
-                .andExpect(jsonPath("$.username").value("testuser"))
-                .andExpect(jsonPath("$.role").value("USER"));
+            mockMvc.perform(post("/api/auth/signup")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(jsonMapper.writeValueAsString(validRequest)))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.id").value(1L))
+                    .andExpect(jsonPath("$.username").value("testuser"))
+                    .andExpect(jsonPath("$.role").value("USER"));
+        }
+
+        @Test
+        @DisplayName("Should return HTTP 409 when username already exists")
+        void createUser_WhenDuplicate_ReturnsConflict() throws Exception {
+
+            when(appUserService.createUser(any(AppUserCreateRequest.class)))
+                    .thenThrow(
+                            new AppUserAlreadyExistsException("Username already exists")
+                    );
+
+            mockMvc.perform(post("/api/auth/signup")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(jsonMapper.writeValueAsString(validRequest)))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.message")
+                            .value("Username already exists"));
+        }
     }
+    @Nested
+    @DisplayName("Login Tests - Controller layer")
+    class LoginTestsControllerLayer {
+        @Test
+        @DisplayName("Login with valid credentials should return 200 and token")
+        void login_WithValidCredentials_ReturnsOk() {
 
-    @Test
-    @DisplayName("Should return HTTP 409 when username already exists")
-    void createUser_WhenDuplicate_ReturnsConflict() throws Exception {
+            AppUserLoginRequest request =
+                    new AppUserLoginRequest("testuser", "testPassword123");
 
-        when(appUserService.createUser(any(AppUserCreateRequest.class)))
-                .thenThrow(
-                        new AppUserAlreadyExistsException("Username already exists")
-                );
+            AppUserLoginResponse expectedResponse =
+                    new AppUserLoginResponse("fake-jwt-token", "Bearer");
 
-        mockMvc.perform(post("/api/auth/signup")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonMapper.writeValueAsString(validRequest)))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message")
-                        .value("Username already exists"));
+            when(appUserService.login(any(AppUserLoginRequest.class)))
+                    .thenReturn(expectedResponse);
+
+            mockMvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(jsonMapper.writeValueAsString(request)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.token").value("fake-jwt-token"))
+                    .andExpect(jsonPath("$.tokenType").value("Bearer"));
+        }
     }
 }
