@@ -1,6 +1,7 @@
 package com.ka7suk0.jobs_backend;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -121,6 +122,24 @@ class AppUserControllerTest {
                     .andExpect(jsonPath("$.status").value(401))
                     .andExpect(jsonPath("$.message")
                             .value("Invalid username or password"));
+        }
+        @Test
+        @DisplayName("Login with missing credentials should return 400")
+        void login_WithMissingCredentials_ReturnsBadRequest() throws Exception {
+
+            String invalidJson = """
+            {
+                "username": "",
+                "password": ""
+            }
+            """;
+
+            mockMvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(invalidJson))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(appUserService);
         }
     }
 }
