@@ -1,8 +1,11 @@
 package com.ka7suk0.jobs_backend;
 
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
 
