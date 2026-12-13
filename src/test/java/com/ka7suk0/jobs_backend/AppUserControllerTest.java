@@ -100,5 +100,27 @@ class AppUserControllerTest {
                     .andExpect(jsonPath("$.token").value("fake-jwt-token"))
                     .andExpect(jsonPath("$.tokenType").value("Bearer"));
         }
+
+        @Test
+        @DisplayName("Login with invalid credentials should return 401")
+        void login_WithInvalidCredentials_ReturnsUnauthorized() throws Exception {
+
+            // Arrange
+            AppUserLoginRequest request =
+                    new AppUserLoginRequest("testuser", "wrongPassword");
+
+            when(appUserService.login(any(AppUserLoginRequest.class)))
+                    .thenThrow(new AppUserInvalidCredentialsException(
+                            "Invalid username or password"
+                    ));
+
+            mockMvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(jsonMapper.writeValueAsString(request)))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.message")
+                            .value("Invalid username or password"));
+        }
     }
 }
