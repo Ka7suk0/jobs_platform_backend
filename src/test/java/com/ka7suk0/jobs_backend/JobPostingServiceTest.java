@@ -117,4 +117,26 @@ class JobPostingServiceTest {
 
         verify(jobPostingRepository, times(1)).findById(jobId);
     }
+
+    @Test
+    void getJobPostingById_shouldThrowExceptionWhenJobDoesNotExist() {
+
+        Long jobId = 999L;
+
+        when(jobPostingRepository.findById(jobId))
+                .thenReturn(Optional.empty());
+
+        JobPostingDoesntExistsException exception =
+                assertThrows(
+                        JobPostingDoesntExistsException.class,
+                        () -> jobPostingService.getJobPostingById(jobId)
+                );
+
+        assertEquals(
+                "Job with id " + jobId + " doesn't exist",
+                exception.getMessage()
+        );
+
+        verify(jobPostingRepository, times(1)).findById(jobId);
+    }
 }
