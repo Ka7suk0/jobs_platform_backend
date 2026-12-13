@@ -29,4 +29,12 @@ public class JobPostingController {
         JobPostingResponse jobPosting = jobPostingService.getJobPostingById(id);
         return ResponseEntity.ok(jobPosting);
     }
+    @PutMapping("/{id}")
+    public ResponseEntity<JobPostingResponse> updateJobPosting(
+            @PathVariable Long id,
+            JobPostingUpdateRequest jobPostingUpdateRequest
+    ){
+        JobPostingResponse updatedJob = jobPostingService.updateJobPosting(id, jobPostingUpdateRequest);
+        return ResponseEntity.ok(updatedJob);
+    }
 }
