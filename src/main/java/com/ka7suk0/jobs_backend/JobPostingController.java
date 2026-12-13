@@ -37,4 +37,9 @@ public class JobPostingController {
         JobPostingResponse updatedJob = jobPostingService.updateJobPosting(id, jobPostingUpdateRequest);
         return ResponseEntity.ok(updatedJob);
     }
+    @GetMapping
+    public ResponseEntity<List<JobPostingResponse>> getAllJobPostings(){
+        List<JobPostingResponse> allJobs = jobPostingService.getAllJobPostings();
+        return ResponseEntity.ok(allJobs);
+    }
 }
