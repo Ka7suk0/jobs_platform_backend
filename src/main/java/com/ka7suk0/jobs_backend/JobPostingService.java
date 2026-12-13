@@ -56,4 +56,24 @@ public class JobPostingService {
                 jobFound.getCreatedAt()
         );
     }
+    public JobPostingResponse updateJobPosting(Long id, JobPostingUpdateRequest jobPostingUpdateRequest){
+        JobPosting jobFound = jobPostingRepository.findById(id)
+                .orElseThrow(() ->
+                        new JobPostingDoesntExistsException(
+                                "Job with id " + id + " doesn't exist"
+                        )
+                );
+        jobFound.setTitle(jobPostingUpdateRequest.title());
+        jobFound.setDescription(jobPostingUpdateRequest.description());
+        jobFound.setActive(jobPostingUpdateRequest.isActive());
+
+        JobPosting updatedJob = jobPostingRepository.save(jobFound);
+        return new JobPostingResponse(
+                updatedJob.getId(),
+                updatedJob.getTitle(),
+                updatedJob.getDescription(),
+                updatedJob.isActive(),
+                updatedJob.getCreatedAt()
+        );
+    }
 }
