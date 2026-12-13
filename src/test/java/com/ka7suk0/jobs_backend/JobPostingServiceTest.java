@@ -117,6 +117,4 @@ class JobPostingServiceTest {
 
         verify(jobPostingRepository, times(1)).findById(jobId);
     }
-
-
 }

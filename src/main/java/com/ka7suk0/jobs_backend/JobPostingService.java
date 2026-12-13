@@ -1,6 +1,7 @@
 package com.ka7suk0.jobs_backend;
 
 import java.util.List;
+import java.util.Optional;
 
 public class JobPostingService {
     private final JobPostingRepository jobPostingRepository;
@@ -39,5 +40,20 @@ public class JobPostingService {
                     )
                 ).toList();
         return allJobsResponse;
+    }
+    public JobPostingResponse getJobPostingById(Long jobId){
+        JobPosting jobFound = jobPostingRepository.findById(jobId)
+                .orElseThrow(() ->
+                        new JobPostingDoesntExistsException(
+                                "Job with id " + jobId + " doesn't exist"
+                        )
+                );
+        return new JobPostingResponse(
+                jobFound.getId(),
+                jobFound.getTitle(),
+                jobFound.getDescription(),
+                jobFound.isActive(),
+                jobFound.getCreatedAt()
+        );
     }
 }
