@@ -1,0 +1,55 @@
+package com.ka7suk0.jobs_backend;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import tools.jackson.databind.json.JsonMapper;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(AppUserController.class)
+@DisplayName("AppUser Controller Web Tests")
+class AppUserControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    @MockitoBean
+    private AppUserService appUserService;
+
+    private final AppUserCreateRequest validRequest =
+            new AppUserCreateRequest("testuser", "testPassword123");
+
+    private final AppUserResponse expectedResponse =
+            new AppUserResponse(1L, "testuser", AppUserRole.USER);
+
+    @Test
+    @DisplayName("Should register a user and return HTTP 201")
+    void createUser_ReturnsCreated() throws Exception {
+
+        when(appUserService.createUser(any(AppUserCreateRequest.class)))
+                .thenReturn(expectedResponse);
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(validRequest)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.username").value("testuser"))
+                .andExpect(jsonPath("$.role").value("USER"));
+    }
+}

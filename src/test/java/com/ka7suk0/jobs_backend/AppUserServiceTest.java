@@ -57,8 +57,8 @@ class AppUserServiceTest {
     }
 
     @Nested
-    @DisplayName("Create User Tests")
-    class CreateUserTests {
+    @DisplayName("Create User Tests - Service layer")
+    class CreateUserTestsServiceLayer {
         @Test
         @DisplayName("Should create appUser successfully")
         void shouldCreateUserSuccessfully() {
@@ -117,6 +117,24 @@ class AppUserServiceTest {
 
             verify(appUserRepository, never())
                     .save(any(AppUser.class));
+        }
+
+
+    }
+
+    @Nested
+    @DisplayName("Create User Tests - Controller layer")
+    class CreateUserTestsControllerLayer {
+        @Test
+        @DisplayName("Should create appUser successfully")
+        void shouldCreateUserSuccessfully(){
+            // ~~~~~ Simulation ~~~~~
+            when(appUserService.createUser(userToCreate))
+                    .thenReturn(expectedUser);
+
+            // ~~~~~ Action to test ~~~~~
+
+            // ~~~~~ Verifying results ~~~~~
         }
     }
 }
