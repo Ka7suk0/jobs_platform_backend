@@ -36,6 +36,12 @@ class AppUserControllerTest {
     @MockitoBean
     private AppUserService appUserService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private AppUserRepository appUserRepository;
+
     private final AppUserCreateRequest validRequest =
             new AppUserCreateRequest("testuser", "testPassword123");
 
