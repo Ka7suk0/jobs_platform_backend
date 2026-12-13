@@ -139,4 +139,40 @@ class JobPostingServiceTest {
 
         verify(jobPostingRepository, times(1)).findById(jobId);
     }
+
+    @Test
+    void updateJobPosting_shouldUpdateAndReturnJobPosting() {
+        Long jobId = 1L;
+
+        JobPosting existingJob = JobPosting.builder()
+                .id(jobId)
+                .title("Junior Developer")
+                .description("Original description")
+                .isActive(true)
+                .build();
+
+        JobPostingUpdateRequest request = new JobPostingUpdateRequest(
+                "Junior Kotlin Developer",
+                "Updated description",
+                true
+        );
+
+        when(jobPostingRepository.findById(jobId))
+                .thenReturn(Optional.of(existingJob));
+
+        when(jobPostingRepository.save(any(JobPosting.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        JobPostingResponse response =
+                jobPostingService.updateJobPosting(jobId, request);
+
+        assertNotNull(response);
+        assertEquals(jobId, response.id());
+        assertEquals("Junior Kotlin Developer", response.title());
+        assertEquals("Updated description", response.description());
+        assertTrue(response.isActive());
+
+        verify(jobPostingRepository, times(1)).findById(jobId);
+        verify(jobPostingRepository, times(1)).save(any(JobPosting.class));
+    }
 }
