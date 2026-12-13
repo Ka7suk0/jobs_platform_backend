@@ -7,10 +7,14 @@ import org.springframework.stereotype.Service;
 public class AppUserService {
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AppUserService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder) {
+    public AppUserService(AppUserRepository appUserRepository,
+                          PasswordEncoder passwordEncoder,
+                          JwtService jwtService) {
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public AppUserResponse createUser(AppUserCreateRequest userCreateRequest) {
@@ -30,5 +34,24 @@ public class AppUserService {
                 savedUser.getUsername(),
                 savedUser.getRole()
         );
+    }
+    public AppUserLoginResponse login(AppUserLoginRequest request) {
+        AppUser user = appUserRepository.findByUsername(request.username())
+                .orElseThrow(() -> new AppUserInvalidCredentialsException(
+                        "Invalid username or password"
+                ));
+
+        if (!passwordEncoder.matches(
+                request.password(),
+                user.getPasswordHash()
+        )) {
+            throw new AppUserInvalidCredentialsException(
+                    "Invalid username or password"
+            );
+        }
+
+        String token = jwtService.generateToken(user);
+
+        return new AppUserLoginResponse(token, "Bearer");
     }
 }
