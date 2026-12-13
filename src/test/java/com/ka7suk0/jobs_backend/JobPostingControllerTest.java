@@ -172,5 +172,20 @@ class JobPostingControllerTest {
 
         verify(jobPostingService, times(1)).getAllJobPostings();
     }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void createJobPosting_shouldReturn400WhenRequestIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/jobs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "",
+                                "description": ""
+                            }
+                            """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(jobPostingService);
+    }
 
 }
