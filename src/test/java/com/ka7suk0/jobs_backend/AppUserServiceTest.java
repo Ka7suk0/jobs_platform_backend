@@ -183,5 +183,39 @@ class AppUserServiceTest {
             verifyNoInteractions(passwordEncoder);
             verifyNoInteractions(jwtService);
         }
+        @Test
+        @DisplayName("Login with incorrect password should throw invalid credentials")
+        void login_WithIncorrectPassword_ThrowsInvalidCredentials() {
+
+            String username = "testuser";
+            String rawPassword = "wrongPassword";
+            String passwordHash = "$2a$12$exampleHash";
+
+            AppUser user = AppUser.builder()
+                    .id(1L)
+                    .username(username)
+                    .passwordHash(passwordHash)
+                    .role(AppUserRole.USER)
+                    .build();
+
+            AppUserLoginRequest request =
+                    new AppUserLoginRequest(username, rawPassword);
+
+            when(appUserRepository.findByUsername(username))
+                    .thenReturn(Optional.of(user));
+
+            when(passwordEncoder.matches(rawPassword, passwordHash))
+                    .thenReturn(false);
+
+            assertThrows(
+                    AppUserInvalidCredentialsException.class,
+                    () -> appUserService.login(request)
+            );
+
+            verify(appUserRepository).findByUsername(username);
+            verify(passwordEncoder).matches(rawPassword, passwordHash);
+
+            verifyNoInteractions(jwtService);
+        }
     }
 }
