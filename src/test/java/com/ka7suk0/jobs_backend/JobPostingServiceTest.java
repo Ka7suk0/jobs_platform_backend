@@ -6,6 +6,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -51,4 +53,39 @@ class JobPostingServiceTest {
         verify(jobPostingRepository, times(1))
                 .save(any(JobPosting.class));
     }
+
+    @Test
+    void getAllJobPostings_shouldReturnAllJobPostings() {
+        JobPosting firstJob = JobPosting.builder()
+                .id(1L)
+                .title("Junior Kotlin Developer")
+                .description("Develop applications using Kotlin.")
+                .isActive(true)
+                .build();
+
+        JobPosting secondJob = JobPosting.builder()
+                .id(2L)
+                .title("Backend Developer")
+                .description("Develop REST APIs using Spring Boot.")
+                .isActive(true)
+                .build();
+
+        when(jobPostingRepository.findAll())
+                .thenReturn(List.of(firstJob, secondJob));
+
+        List<JobPostingResponse> responses =
+                jobPostingService.getAllJobPostings();
+
+        assertNotNull(responses);
+        assertEquals(2, responses.size());
+
+        assertEquals(1L, responses.get(0).id());
+        assertEquals("Junior Kotlin Developer", responses.get(0).title());
+
+        assertEquals(2L, responses.get(1).id());
+        assertEquals("Backend Developer", responses.get(1).title());
+
+        verify(jobPostingRepository, times(1)).findAll();
+    }
+
 }
