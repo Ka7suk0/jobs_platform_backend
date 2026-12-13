@@ -69,4 +69,32 @@ class JobPostingControllerTest {
         verify(jobPostingService, times(1))
                 .createJobPosting(any(JobPostingCreateRequest.class));
     }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void getJobPostingById_shouldReturn200() throws Exception {
+
+        Long jobId = 1L;
+
+        JobPostingResponse response = new JobPostingResponse(
+                jobId,
+                "Junior Kotlin Developer",
+                "Develop applications using Kotlin.",
+                true,
+                LocalDateTime.of(2026, 12, 14, 10, 0)
+        );
+
+        when(jobPostingService.getJobPostingById(jobId))
+                .thenReturn(response);
+
+        mockMvc.perform(get("/api/jobs/{id}", jobId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Junior Kotlin Developer"))
+                .andExpect(jsonPath("$.description")
+                        .value("Develop applications using Kotlin."))
+                .andExpect(jsonPath("$.isActive").value(true));
+
+        verify(jobPostingService, times(1))
+                .getJobPostingById(jobId);
+    }
 }
