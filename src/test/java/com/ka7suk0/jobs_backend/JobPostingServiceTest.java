@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -87,5 +88,35 @@ class JobPostingServiceTest {
 
         verify(jobPostingRepository, times(1)).findAll();
     }
+
+    @Test
+    void getJobPostingById_shouldReturnJobPosting() {
+        Long jobId = 1L;
+
+        JobPosting jobPosting = JobPosting.builder()
+                .id(jobId)
+                .title("Junior Kotlin Developer")
+                .description("Develop applications using Kotlin.")
+                .isActive(true)
+                .build();
+
+        when(jobPostingRepository.findById(jobId))
+                .thenReturn(Optional.of(jobPosting));
+
+        JobPostingResponse response =
+                jobPostingService.getJobPostingById(jobId);
+
+        assertNotNull(response);
+        assertEquals(jobId, response.id());
+        assertEquals("Junior Kotlin Developer", response.title());
+        assertEquals(
+                "Develop applications using Kotlin.",
+                response.description()
+        );
+        assertTrue(response.isActive());
+
+        verify(jobPostingRepository, times(1)).findById(jobId);
+    }
+
 
 }
