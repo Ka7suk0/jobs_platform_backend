@@ -54,4 +54,21 @@ class AppUserControllerTest {
                 .andExpect(jsonPath("$.username").value("testuser"))
                 .andExpect(jsonPath("$.role").value("USER"));
     }
+
+    @Test
+    @DisplayName("Should return HTTP 409 when username already exists")
+    void createUser_WhenDuplicate_ReturnsConflict() throws Exception {
+
+        when(appUserService.createUser(any(AppUserCreateRequest.class)))
+                .thenThrow(
+                        new AppUserAlreadyExistsException("Username already exists")
+                );
+
+        mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(validRequest)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message")
+                        .value("Username already exists"));
+    }
 }
