@@ -82,7 +82,7 @@ class AppUserControllerTest {
     class LoginTestsControllerLayer {
         @Test
         @DisplayName("Login with valid credentials should return 200 and token")
-        void login_WithValidCredentials_ReturnsOk() {
+        void login_WithValidCredentials_ReturnsOk() throws Exception {
 
             AppUserLoginRequest request =
                     new AppUserLoginRequest("testuser", "testPassword123");

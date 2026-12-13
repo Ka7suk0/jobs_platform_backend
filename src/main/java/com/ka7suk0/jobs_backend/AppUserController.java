@@ -37,4 +37,12 @@ public class AppUserController {
                 )
                 .body(createdUser);
     }
+    @PostMapping("/login")
+    public ResponseEntity<AppUserLoginResponse> login(
+            @Valid @RequestBody AppUserLoginRequest request
+    ) {
+        AppUserLoginResponse response = appUserService.login(request);
+
+        return ResponseEntity.ok(response);
+    }
 }
