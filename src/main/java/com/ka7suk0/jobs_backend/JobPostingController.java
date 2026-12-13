@@ -1,5 +1,6 @@
 package com.ka7suk0.jobs_backend;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -14,7 +15,7 @@ public class JobPostingController {
         this.jobPostingService = jobPostingService;
     }
     @PostMapping
-    public ResponseEntity<JobPostingResponse> createJobPosting(JobPostingCreateRequest jobPostingCreateRequest){
+    public ResponseEntity<JobPostingResponse> createJobPosting(@Valid @RequestBody JobPostingCreateRequest jobPostingCreateRequest){
         JobPostingResponse createdJob = jobPostingService.createJobPosting(jobPostingCreateRequest);
         return ResponseEntity.created(
                 ServletUriComponentsBuilder
