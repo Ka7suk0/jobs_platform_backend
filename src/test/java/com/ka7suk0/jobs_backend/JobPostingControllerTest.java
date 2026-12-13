@@ -1,0 +1,72 @@
+package com.ka7suk0.jobs_backend;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import org.springframework.security.test.context.support.WithMockUser;
+
+import java.time.LocalDateTime;
+
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(JobPostingController.class)
+@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+class JobPostingControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private JobPostingService jobPostingService;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private AppUserRepository appUserRepository;
+
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void createJobPosting_shouldReturn201() throws Exception {
+
+        // Arrange
+        JobPostingResponse response = new JobPostingResponse(
+                1L,
+                "Junior Kotlin Developer",
+                "Develop applications using Kotlin.",
+                true,
+                LocalDateTime.of(2026, 12, 14, 10, 0)
+        );
+
+        when(jobPostingService.createJobPosting(any(JobPostingCreateRequest.class)))
+                .thenReturn(response);
+
+        // Act & Assert
+        mockMvc.perform(post("/api/jobs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title": "Junior Kotlin Developer",
+                                    "description": "Develop applications using Kotlin."
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Junior Kotlin Developer"))
+                .andExpect(jsonPath("$.description")
+                        .value("Develop applications using Kotlin."))
+                .andExpect(jsonPath("$.isActive").value(true));
+
+        verify(jobPostingService, times(1))
+                .createJobPosting(any(JobPostingCreateRequest.class));
+    }
+}
