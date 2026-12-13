@@ -161,5 +161,27 @@ class AppUserServiceTest {
             verify(passwordEncoder).matches(rawPassword, passwordHash);
             verify(jwtService).generateToken(user);
         }
+        @Test
+        @DisplayName("Login with nonexistent username should throw invalid credentials")
+        void login_WithNonexistentUsername_ThrowsInvalidCredentials() {
+
+            String username = "unknownuser";
+
+            AppUserLoginRequest request =
+                    new AppUserLoginRequest(username, "testPassword123");
+
+            when(appUserRepository.findByUsername(username))
+                    .thenReturn(Optional.empty());
+
+            assertThrows(
+                    AppUserInvalidCredentialsException.class,
+                    () -> appUserService.login(request)
+            );
+
+            verify(appUserRepository).findByUsername(username);
+
+            verifyNoInteractions(passwordEncoder);
+            verifyNoInteractions(jwtService);
+        }
     }
 }
