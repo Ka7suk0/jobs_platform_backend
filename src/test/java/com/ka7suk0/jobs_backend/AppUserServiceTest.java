@@ -29,6 +29,9 @@ class AppUserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private JwtService jwtService;
+
     @InjectMocks
     private AppUserService appUserService;
 
@@ -118,7 +121,45 @@ class AppUserServiceTest {
             verify(appUserRepository, never())
                     .save(any(AppUser.class));
         }
+    }
+    @Nested
+    @DisplayName("Login Tests - Service layer")
+    class LoginTestsServiceLayer {
+        @Test
+        @DisplayName("Login with valid credentials should return a token")
+        void login_WithValidCredentials_ReturnsToken() {
+            String username = "testuser";
+            String rawPassword = "testPassword123";
+            String passwordHash = "$2a$12$exampleHash";
 
+            AppUser user = AppUser.builder()
+                    .id(1L)
+                    .username(username)
+                    .passwordHash(passwordHash)
+                    .role(AppUserRole.USER)
+                    .build();
 
+            AppUserLoginRequest request =
+                    new AppUserLoginRequest(username, rawPassword);
+
+            when(appUserRepository.findByUsername(username))
+                    .thenReturn(Optional.of(user));
+
+            when(passwordEncoder.matches(rawPassword, passwordHash))
+                    .thenReturn(true);
+
+            when(jwtService.generateToken(user))
+                    .thenReturn("fake-jwt-token");
+
+            AppUserLoginResponse response = appUserService.login(request);
+
+            assertNotNull(response);
+            assertEquals("fake-jwt-token", response.token());
+            assertEquals("Bearer", response.tokenType());
+
+            verify(appUserRepository).findByUsername(username);
+            verify(passwordEncoder).matches(rawPassword, passwordHash);
+            verify(jwtService).generateToken(user);
+        }
     }
 }
