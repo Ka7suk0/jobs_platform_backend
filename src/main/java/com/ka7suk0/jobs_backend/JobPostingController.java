@@ -1,9 +1,7 @@
 package com.ka7suk0.jobs_backend;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
@@ -23,5 +21,10 @@ public class JobPostingController {
                         .buildAndExpand(createdJob.id())
                         .toUri()
         ).body(createdJob);
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<JobPostingResponse> getJobPostingById(@PathVariable Long id){
+        JobPostingResponse jobPosting = jobPostingService.getJobPostingById(id);
+        return ResponseEntity.ok(jobPosting);
     }
 }
