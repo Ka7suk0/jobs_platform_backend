@@ -97,4 +97,41 @@ class JobPostingControllerTest {
         verify(jobPostingService, times(1))
                 .getJobPostingById(jobId);
     }
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateJobPosting_shouldReturn200() throws Exception {
+        Long jobId = 1L;
+
+        JobPostingResponse response = new JobPostingResponse(
+                jobId,
+                "Senior Kotlin Developer",
+                "Develop backend applications using Kotlin and Spring Boot.",
+                true,
+                LocalDateTime.of(2026, 12, 14, 10, 0)
+        );
+
+        when(jobPostingService.updateJobPosting(
+                eq(jobId),
+                any(JobPostingUpdateRequest.class)
+        )).thenReturn(response);
+
+        mockMvc.perform(put("/api/jobs/{id}", jobId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title": "Senior Kotlin Developer",
+                                    "description": "Develop backend applications using Kotlin and Spring Boot.",
+                                    "isActive": true
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Senior Kotlin Developer"))
+                .andExpect(jsonPath("$.description")
+                        .value("Develop backend applications using Kotlin and Spring Boot."))
+                .andExpect(jsonPath("$.isActive").value(true));
+
+        verify(jobPostingService, times(1))
+                .updateJobPosting(eq(jobId), any(JobPostingUpdateRequest.class));
+    }
 }
